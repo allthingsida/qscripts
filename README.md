@@ -366,7 +366,7 @@ cmake -B build
 cmake --build build --config Release
 ```
 
-Supported IDA SDK versions: **9.2, 9.3, 9.4**. For Windows-on-ARM, cross-build with `cmake -B build -A ARM64` (requires SDK 9.4+).
+Supported IDA SDK versions: **9.2, 9.3, 9.4, 9.5**. For Windows-on-ARM, cross-build with `cmake -B build -A ARM64` (requires SDK 9.4+).
 
 If you don't want to build from source, prebuilt binaries are on the releases page.
 

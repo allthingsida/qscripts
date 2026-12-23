@@ -37,7 +37,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [Linux, macOS, Windows]
-        sdk: [v9.2.0-sdk.1, v9.3.1-sdk.1, v9.4.0-release]
+        sdk: [v9.2.0-sdk.1, v9.3.1-sdk.1, v9.4.0-release, v9.5.0-release]
         include:
           - os: Linux
             runner: ubuntu-latest
@@ -82,6 +82,7 @@ jobs:
             v9.2.0-sdk.1)   IDA=9.2 ;;
             v9.3.1-sdk.1)   IDA=9.3 ;;
             v9.4.0-release) IDA=9.4 ;;
+            v9.5.0-release) IDA=9.5 ;;
             *) echo "unknown sdk"; exit 1 ;;
           esac
           echo "IDA=$IDA" >> "$GITHUB_ENV"
@@ -98,7 +99,7 @@ jobs:
           if-no-files-found: error
 
   # Native ARM64 plugin binaries, carried in the same zip as qscripts_aarch64.<ext>.
-  # (win-arm64 libs exist in 9.4; linux-arm64 in 9.3+.)
+  # (win-arm64 libs exist in 9.4+; linux-arm64 in 9.3+.)
   plugin-arm:
     name: Plugin ARM (${{ matrix.label }})
     runs-on: ${{ matrix.runner }}
@@ -124,6 +125,20 @@ jobs:
             runner: windows-11-arm
             sdk: v9.4.0-release
             ida: "9.4"
+            src: qscripts.dll
+            dst: qscripts_aarch64.dll
+            winarm: "yes"
+          - label: linux-arm64-ida9.5
+            runner: ubuntu-24.04-arm
+            sdk: v9.5.0-release
+            ida: "9.5"
+            src: qscripts.so
+            dst: qscripts_aarch64.so
+            winarm: "no"
+          - label: windows-arm64-ida9.5
+            runner: windows-11-arm
+            sdk: v9.5.0-release
+            ida: "9.5"
             src: qscripts.dll
             dst: qscripts_aarch64.dll
             winarm: "yes"
@@ -182,7 +197,7 @@ jobs:
           set -euo pipefail
           TAG="${{ github.ref_name }}"
           mkdir -p out
-          for ida in 9.2 9.3 9.4; do
+          for ida in 9.2 9.3 9.4 9.5; do
             rm -rf stage && mkdir -p stage
             found=0
             # mainstream binaries + stamped ida-plugin.json
@@ -199,7 +214,7 @@ jobs:
             ( cd stage && zip -r "../out/qscripts-ida${ida}.zip" . )
           done
           echo "=== assets ==="; ls -l out
-          echo "=== example contents ==="; unzip -l out/qscripts-ida9.4.zip || true
+          echo "=== example contents ==="; unzip -l out/qscripts-ida9.5.zip || true
 
       - name: Lint plugin zips with hcli
         shell: bash
